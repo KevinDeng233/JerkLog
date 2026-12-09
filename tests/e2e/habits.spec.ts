@@ -1,3 +1,4 @@
+import { testOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test.use({ timezoneId: 'Asia/Shanghai' });
 test('Habits CRUD, persistent undo, calendar and real dashboard statistics', async ({
@@ -13,7 +14,7 @@ test('Habits CRUD, persistent undo, calendar and real dashboard statistics', asy
     const url = new URL(request.url());
     if (url.hostname === injectedHost) return;
     if (
-      url.origin !== 'http://127.0.0.1:4173' ||
+      url.origin !== testOrigin ||
       request.method() !== 'GET' ||
       ['xhr', 'fetch', 'websocket', 'eventsource'].includes(
         request.resourceType(),

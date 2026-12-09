@@ -8,6 +8,7 @@ on:
         feat/phase-1a-habits,
         feat/training-lab-phase-1b,
         feat/nutrition-lab-phase-1c,
+        feat/privacy-backup-phase-3a,
       ]
   pull_request:
     branches: [main, feat/phase-0]

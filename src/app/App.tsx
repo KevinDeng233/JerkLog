@@ -41,6 +41,7 @@ class StorageBoundary extends Component<
 }
 function Shell() {
   const settings = useLiveQuery(() => db.settings.get('default'));
+  const privacy = useLiveQuery(() => db.privacyState.get('control'));
   const theme = settings?.theme ?? 'dark';
   const location = useLocation();
   const main = useRef<HTMLElement>(null);
@@ -61,6 +62,16 @@ function Shell() {
     window.scrollTo(0, 0);
     document.title = `${copy.navigation.find((item) => item.to === location.pathname)?.label ?? '页面未找到'} · JerkLog`;
   }, [location.pathname]);
+  if (privacy && privacy.generation !== db.generation)
+    return (
+      <main className="fatal" role="alert">
+        <h1>本地数据已恢复或清除</h1>
+        <p>已关闭旧页面中的记录与草稿。请重新载入，以使用最新数据。</p>
+        <button onClick={() => window.location.reload()}>
+          重新载入最新数据
+        </button>
+      </main>
+    );
   return (
     <div className="app-shell">
       <a
@@ -99,7 +110,7 @@ function Shell() {
           </span>
           <strong>私人空间</strong>
           <p>无需登录 · 仅本地存储</p>
-          <span className="muted">v0.1 / Phase 1C</span>
+          <span className="muted">v0.1 / Phase 3A</span>
         </div>
       </aside>
       <div className="workspace">

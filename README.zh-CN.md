@@ -2,7 +2,7 @@
 
 Habits · Training · Nutrition。面向成年用户的本地优先记录工具。
 
-**当前为 Phase 1C：Nutrition Lab。保留已合并的 Habits 与 Training。**
+**当前为 Phase 3A：本地备份、恢复与隐私管理。保留 Habits、Training 和 Nutrition。**
 
 ## 启动与检查
 
@@ -18,7 +18,15 @@ npm run build
 npm run preview
 ```
 
-构建后运行 `npm run test:e2e`，使用本机安装的 Google Chrome，自动管理 4173 端口的预览，覆盖桌面与移动视口。请固定同一浏览器、协议、主机与端口访问自己的记录。
+构建后运行 `npm run test:e2e`，使用本机 Google Chrome 与系统分配的空闲回环端口，覆盖桌面和移动视口，数据均为隔离的合成夹具。日常使用请固定同一浏览器、协议、主机与端口访问自己的记录。
+
+## 本地数据管理
+
+Settings 提供明文 JSON 导出、校验/预览后的整库替换恢复和清除全部用户数据。导出前确认明文风险；恢复需输入 RESTORE，清除需输入 DELETE。取消或失败不改变原库。备份在本机生成，固定文件名 jerklog-backup.json，不上传、不自动分享。
+
+首次备份格式仅支持 app JerkLog、backupFormatVersion 1、schemaVersion 5，限制 5 MiB UTF-8 / 50,000 条记录。旧阶段没有正式备份格式，未知旧/新版本明确拒绝；不宣称支持旧备份迁移。包含此前全部 14 表、历史快照、null、日期、设置、撤销与防重复/种子状态；设备操作代际不导出、不回放。恢复不合并、不重算历史。逐表策略见 [Phase 3A 验收报告](docs/ACCEPTANCE_PHASE_3A.md)。
+
+schema v5 仅增加 privacyState，不修改旧记录。恢复/清除使用单个事务核对预览后所有表是否变化，再递增本机操作代际。三个模块和设置的写入都在事务内检查代际，防止旧标签页重新写回数据；其他标签页需重新载入。清除覆盖业务数据、撤销、防重复与设置，恢复默认主题/文案，公共目录按需重建。不会删除已下载备份或其他应用数据，不承诺磁盘取证级擦除。
 
 ## Nutrition Lab
 
@@ -33,12 +41,12 @@ npm run preview
 
 ## 已有模块与数据安全
 
-Habits 保留一键记录/补录、编辑、删除/撤销、实际统计、趋势和月历。Training 保留离线动作、自建动作、可编辑训练计划/日程、组记录、暂停/恢复、历史快照与统计；已完成训练在本阶段只读。训练细节见 [Phase 1B 报告](docs/ACCEPTANCE_PHASE_1B.md)。
+Habits 保留一键记录/补录、编辑、删除/撤销、实际统计、趋势和月历。Training 保留离线动作、自建动作、可编辑训练计划/日程、组记录、暂停/恢复、历史快照与统计；已完成训练在本阶段只读。目前有本周统计和分页历史，独立按周视图仍是 Phase 2 遗留项，不阻断本轮数据管理，也未扩展实现。训练细节见 [Phase 1B 报告](docs/ACCEPTANCE_PHASE_1B.md)。
 
-数据库 schema v4 在原 v3 上向前迁移，保留全部旧表，不删库、不重置。非空 Habits、撤销状态、Training、Settings 和旧 Nutrition 迁移及故障回滚均有测试。旧摄入快照按原克数换算，不用当前食品值覆盖历史；缺失信息保留为未知。详见 [架构](docs/ARCHITECTURE.md) 与 [隐私说明](docs/PRIVACY.md)。
+数据库保留 v1–v4 的定义，v5 仅增加操作代际表，不删库、不重置。非空 v4 升级、全部模块备份往返、无效输入不写入、事务失败回滚、多标签页冲突均有测试。现有模块仅接入共同写入保护，计算与历史快照规则不变。详见 [架构](docs/ARCHITECTURE.md) 与 [隐私说明](docs/PRIVACY.md)。
 
-所有私人记录默认只保存在当前浏览器 IndexedDB。无账号、云端、遥测、广告、第三方统计或食品运行时 API；不上传记录，不写入 URL 或控制台。本地存储不等于加密；清理站点数据可能丢失记录，备份/导入尚未实现。
+所有私人记录默认只保存在当前浏览器 IndexedDB。无账号、云端、遥测、广告、第三方统计或食品运行时 API；不上传记录，不写入 URL 或控制台。IndexedDB 和 JSON 备份均未加密；清理站点数据可能丢失记录，请自行妥善保管导出文件。
 
 现有项目未配置 Service Worker，未实现 PWA 离线冷启动；已加载页面的离线读取/模块导航已测试。真实手机、Safari 与大规模记录性能未验收。浏览器测试只在隔离上下文阻断本机 Kaspersky 注入脚本，未关闭或修改系统防护。截图与测试均使用合成数据。
 
-本轮停在 Phase 1C，等待 Draft PR 审查；不自行合并 main、部署、发布 Release 或开始下一阶段。沿用现有 MIT LICENSE。
+本轮停在 Phase 3A，等待 Draft PR 审查；不自行合并 main、部署、发布 Release 或开始 PWA/3B。沿用现有 MIT LICENSE。

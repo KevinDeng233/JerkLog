@@ -2,7 +2,7 @@
 
 Habits · Training · Nutrition. A privacy-first, local-first app for adult self-management.
 
-**Phase 1C: Nutrition Lab**, retaining Phase 1A Habits and Phase 1B Training. [简体中文](README.zh-CN.md)
+**Phase 3A: local backup, restore and privacy**, retaining Habits, Training and Nutrition. [简体中文](README.zh-CN.md)
 
 ## Development
 
@@ -18,7 +18,15 @@ npm run build
 npm run preview
 ```
 
-After building, `npm run test:e2e` uses installed Google Chrome with desktop/mobile viewports and owns a local preview on port 4173. Use the same browser, scheme, host and port to access the same local records.
+After building, `npm run test:e2e` uses installed Google Chrome with desktop/mobile viewports and owns a preview on an OS-assigned free loopback port. Tests use isolated synthetic data. For your own records, keep using the same browser, scheme, host and port.
+
+## Backup and privacy
+
+Settings offers explicit plaintext JSON export, local validation/preview followed by whole-database replacement restore, and confirmed clearing of all user data. Export requires acknowledging plaintext risk; restore requires typing RESTORE, clearing requires DELETE. Canceling or failing an operation preserves existing data. Exported files are generated locally as jerklog-backup.json, with no upload or automatic sharing.
+
+The first backup format supports only app JerkLog, backupFormatVersion 1, schemaVersion 5, at most 5 MiB UTF-8 / 50,000 records. Unknown versions are rejected; there was no official backup format in earlier phases. It includes all 14 prior stores, history snapshots, nullable values, preferences, undo and deduplication/catalog state. The device-local privacy generation is not exported or replayed. Import never merges or recomputes history. See [data policy and table inventory](docs/ACCEPTANCE_PHASE_3A.md).
+
+Schema v5 adds only privacyState, preserving every old row. Atomic restore/clear checks that no table changed since preview, then advances the local generation. All module writes check that generation in their transaction, so stale tabs cannot resurrect data; other tabs show a reload screen. Clear empties all business/control stores and settings, returning to default theme/copy; public catalogs rebuild on entry. It leaves other applications and downloaded backup files untouched and makes no forensic-erasure claim.
 
 ## Nutrition Lab
 
@@ -35,8 +43,8 @@ See [food sources and exact rows](FOOD_SOURCES.md), [Phase 1C acceptance report]
 
 Habits retains timestamped logging/backfill/edit/delete/undo, actual statistics, trends and calendar. Training retains its offline exercise catalog, editable plans/templates, planned/ad-hoc sessions, kg/bodyweight sets, pause/resume, history snapshots and descriptive statistics. Completed workouts remain read-only. [Phase 1B report](docs/ACCEPTANCE_PHASE_1B.md) documents its behavior and limitations.
 
-Schema v4 preserves all previous stores, migrates legacy Nutrition without resetting the database, and adds Nutrition preferences/control stores. Tests verify populated v3 Habits/Training/Settings preservation and failed-upgrade rollback. No Habits or Training business logic is rewritten.
+Schema v4 introduced Nutrition migration and preferences/control stores; v5 adds the shared privacy generation guard. Tests verify populated v3 and v4 preservation, exact JSON backup round-trips, failed-operation rollback and concurrent/stale writes. Existing module changes are limited to routing writes through the generation guard.
 
-No backend, accounts, analytics, ads, telemetry, runtime food API or sensitive console logging. Private records remain in local IndexedDB; local storage is not encryption and clearing browser data may erase records. Backup/import and service-worker offline cold startup are not implemented. Offline reading/navigation in an already-loaded page is tested; physical phones, Safari and large-history performance remain unverified.
+No backend, accounts, analytics, ads, telemetry, runtime food API or sensitive console logging. IndexedDB and JSON backups are unencrypted; clearing browser data may erase records. Service-worker offline cold startup is not implemented. Offline reading/navigation in an already-loaded page is tested; physical phones, Safari and large-history performance remain unverified.
 
-This host's Kaspersky HTTP injection is blocked only inside isolated browser tests; system protection remains enabled. MIT; existing LICENSE retained. Phase 1C ends at a Draft PR: no automatic merge, deployment or Release.
+This host's Kaspersky HTTP injection is blocked only inside isolated browser tests; system protection remains enabled. MIT; existing LICENSE retained. [Phase 3A acceptance report](docs/ACCEPTANCE_PHASE_3A.md) records real checks and Phase 2 gaps. Phase 3A ends at a Draft PR: no automatic merge, deployment, Release or PWA work.
