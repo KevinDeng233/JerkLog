@@ -165,7 +165,7 @@ it('migrates actual populated v3 without altering Habits/Training/settings and p
   const database = new JerkLogDB(name);
   try {
     await database.open();
-    expect(database.verno).toBe(4);
+    expect(database.verno).toBe(5);
     for (const [name, rows] of Object.entries(existing))
       expect(await database.table(name).toArray()).toEqual(rows);
     const food = (await database.foods.get('food'))!;

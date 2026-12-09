@@ -1,3 +1,4 @@
+import { testOrigin } from './origin';
 import { test, expect, type Page, type Locator } from '@playwright/test';
 test.use({ timezoneId: 'Asia/Shanghai', actionTimeout: 5000 });
 const injected = 'gc.kis.v2.scr.kaspersky-labs.com';
@@ -50,7 +51,7 @@ test('Nutrition manual journey: sources, snapshots, local dates, goals, persiste
     const url = new URL(request.url());
     if (url.hostname === injected) return;
     if (
-      url.origin !== 'http://127.0.0.1:4173' ||
+      url.origin !== testOrigin ||
       request.method() !== 'GET' ||
       ['xhr', 'fetch', 'websocket', 'eventsource'].includes(
         request.resourceType(),

@@ -1,4 +1,20 @@
-# Architecture / Phase 1C
+# Architecture / Phase 3A
+
+## Privacy schema v5, backups and concurrency
+
+Phase 3A adds only privacyState (id, generation) in schema v5; v1–v4 definitions and all existing records remain unchanged. The new store contains a non-personal monotonically increasing device-local generation, defaults to zero when absent, and is neither exported nor replayed. A populated actual-v4 fixture verifies every prior table exactly after upgrade.
+
+services/backup/format.ts owns independent backup format version 1 / schema 5, strict allowlists, bounded JSON validation, canonical comparison and relationship validation. Files are checked against 5 MiB before reading; total records are bounded at 50,000. JSON-only metadata and all 14 prior tables are required. Unknown versions/tables/fields, dangerous keys, invalid IDs/enums/dates/numbers, duplicate IDs, hard dangling references and invalid weight conversions are rejected. Historical deleted plan/exercise/food references are valid only as soft source references backed by independently validated snapshots. Existing migration metadata and repairable legacy local dates are retained explicitly. No HTML is executed or raw input included in error text.
+
+services/backup/service.ts exports all fourteen tables in a read transaction that also observes privacyState. It validates its own serialized output, so it never silently generates an unsupported backup. The format preserves JSON semantics (undefined optional properties are omitted; null and snapshot values stay exact), not arbitrary non-JSON objects. This is the first shipped backup format: old/new unknown schema/format combinations are rejected, not guessed or silently migrated. Existing v4 databases upgrade locally before export.
+
+Restore and clear previews capture every table plus the generation under a consistent read transaction. A private, cancelable, one-use handle retains that baseline; the UI gets only counts and export time. Commit acquires a single read-write transaction over all 15 tables and compares canonical current data to the baseline before any clear/add. Any intervening write, including catalog/control changes, invalidates preview. All replacement and final generation updates share the transaction; any error rolls back every table. No asynchronous network, file reads or cryptographic work occurs inside that transaction.
+
+JerkLogDB.write adds privacyState to every application write transaction and verifies the connection's generation captured at open. Habits/Training/Nutrition and Settings reuse this small common guard without changing their calculations, record transitions or snapshot logic. If an old transaction wins first, the destructive preview becomes stale; if restore/clear wins first, the old writer rejects. This also prevents old forms whose restored IDs/revisions happen to match from overwriting restored data. The Shell observes privacyState and unmounts stale pages/drafts, showing a reload screen; the initiating page reloads after success. New page loads adopt the new generation. Already-open pre-v5 code closes on schema version change through Dexie's version handling.
+
+Clear empties all fourteen stores, including public catalog rows, undo and signature state; defaults apply when settings are absent. Catalogs rebuild on module entry. Only the incremented generation remains, without personal content. No database deletion, origin-wide storage clear, cookie/cache clear or other-app mutation is used. Downloaded files are outside the application's control and remain the user's responsibility. This is logical deletion, not forensic erasure or encryption.
+
+The browser test runner uses an OS-assigned loopback port passed to both Playwright and request guards. This avoids Windows-reserved 4173 without changing system protection. No PWA/cache/service-worker or deployment feature was added.
 
 The existing React/TypeScript/Vite shell, HashRouter, UI tokens, theme settings, useAction feedback, safe errors and local-calendar utilities are reused. Habits and Training business logic is unchanged in Phase 1C. Nutrition owns pure calculators, a transactional repository, indexed reads, foods/diary/goals/recommendations folders and reactive views. No framework or runtime dependency was added.
 

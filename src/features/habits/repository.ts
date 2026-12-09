@@ -22,10 +22,8 @@ export class HabitRepository {
     private clock: () => Date = () => new Date(),
   ) {}
   async add(occurredAt?: string) {
-    return this.database.transaction(
-      'rw',
-      this.database.habitEntries,
-      this.database.habitState,
+    return this.database.write(
+      [this.database.habitEntries, this.database.habitState],
       async () => {
         const now = this.clock();
         const state = (await this.database.habitState.get('control')) ?? {
@@ -79,10 +77,8 @@ export class HabitRepository {
     return this.change(expected, undefined);
   }
   private async change(expected: HabitEntry, after: HabitEntry | undefined) {
-    await this.database.transaction(
-      'rw',
-      this.database.habitEntries,
-      this.database.habitState,
+    await this.database.write(
+      [this.database.habitEntries, this.database.habitState],
       async () => {
         const before = await this.database.habitEntries.get(expected.id);
         if (!same(before, expected))
@@ -100,10 +96,8 @@ export class HabitRepository {
     );
   }
   async undo(expected: NonNullable<HabitState['undo']>) {
-    await this.database.transaction(
-      'rw',
-      this.database.habitEntries,
-      this.database.habitState,
+    await this.database.write(
+      [this.database.habitEntries, this.database.habitState],
       async () => {
         const state = await this.database.habitState.get('control');
         if (

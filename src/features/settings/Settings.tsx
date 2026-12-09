@@ -5,6 +5,7 @@ import { saveHumor, saveTheme } from '../../db/preferences';
 import type { Settings } from '../../db/models';
 import { useAction } from '../../lib/useAction';
 import { PageHeading } from '../../components/Shared';
+import { PrivacyData } from './PrivacyData';
 export default function SettingsPage() {
   const persisted = useLiveQuery(
     async () => (await db.settings.get('default')) ?? defaultSettings,
@@ -79,7 +80,7 @@ export default function SettingsPage() {
           </p>
           <p className="muted">
             无需账号，没有后台同步，不接入广告、分析或错误上报
-            SDK。本地存储不等于加密；清除浏览器数据可能导致所有记录丢失；备份功能尚未提供。
+            SDK。本地存储不等于加密；清除浏览器数据可能导致所有记录丢失。请按需导出本地明文备份。
           </p>
           <hr />
           <p className="muted">
@@ -87,7 +88,8 @@ export default function SettingsPage() {
           </p>
         </section>
       </div>
-      <p className="muted version">JerkLog · v0.1 / Phase 1C · Nutrition Lab</p>
+      <PrivacyData />
+      <p className="muted version">JerkLog · v0.1 / Phase 3A · 本地数据管理</p>
     </>
   );
 }

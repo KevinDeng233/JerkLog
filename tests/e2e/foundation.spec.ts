@@ -1,3 +1,4 @@
+import { testOrigin } from './origin';
 import { test, expect } from '@playwright/test';
 test('five pages, responsive navigation, persistent theme and no business writes during navigation', async ({
   page,
@@ -11,7 +12,7 @@ test('five pages, responsive navigation, persistent theme and no business writes
     const url = new URL(request.url());
     if (url.hostname === injectedHost) return;
     if (
-      url.origin !== 'http://127.0.0.1:4173' ||
+      url.origin !== testOrigin ||
       request.method() !== 'GET' ||
       ['fetch', 'xhr', 'websocket', 'eventsource'].includes(
         request.resourceType(),

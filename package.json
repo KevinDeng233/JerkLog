@@ -1,7 +1,7 @@
 {
   "name": "jerklog",
   "private": true,
-  "version": "0.1.0-phase1c",
+  "version": "0.1.0-phase3a",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"

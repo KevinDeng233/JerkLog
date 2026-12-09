@@ -104,8 +104,7 @@ export class TrainingRepository {
   ) {}
   private write<T>(fn: () => Promise<T>) {
     const d = this.database;
-    return d.transaction(
-      'rw',
+    return d.write(
       [
         d.exercises,
         d.workoutPlans,
