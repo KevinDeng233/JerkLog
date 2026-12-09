@@ -72,7 +72,7 @@ it('upgrades v2 training data while exactly preserving Habits, undo state, setti
   const upgraded = new JerkLogDB(name);
   try {
     await upgraded.open();
-    expect(upgraded.verno).toBe(4);
+    expect(upgraded.verno).toBe(5);
     expect(await upgraded.habitEntries.toArray()).toEqual([habit]);
     expect(await upgraded.habitState.get('control')).toEqual(control);
     expect(await upgraded.settings.get('default')).toEqual(settings);

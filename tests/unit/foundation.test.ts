@@ -10,11 +10,12 @@ afterEach(async () => {
   await database.delete();
 });
 describe('Phase 0 database foundation', () => {
-  it('opens schema v4 with empty domain stores and no seeded personal data', async () => {
+  it('opens schema v5 with empty domain stores and no seeded personal data', async () => {
     await database.open();
-    expect(database.verno).toBe(4);
+    expect(database.verno).toBe(5);
     expect(database.tables.map((table) => table.name).sort()).toEqual(
       [
+        'privacyState',
         'habitEntries',
         'habitState',
         'planDays',

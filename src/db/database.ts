@@ -1,6 +1,7 @@
 import { migrateNutrition } from './nutritionMigration';
 import { migrateTraining } from './trainingMigration';
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
+import { UserError } from '../lib/errors';
 import type {
   NutritionMeta,
   NutritionPreferences,
@@ -21,6 +22,19 @@ import type {
 // Append versions with .upgrade(transaction => ...) when changing persisted data.
 // Never edit an already shipped schema or delete a database to migrate it.
 export class JerkLogDB extends Dexie {
+  privacyState!: EntityTable<{ id: 'control'; generation: number }, 'id'>;
+  generation = 0;
+
+  async write<T>(tables: Table[], action: () => Promise<T>): Promise<T> {
+    await this.open();
+    return this.transaction('rw', [...tables, this.privacyState], async () => {
+      const generation =
+        (await this.privacyState.get('control'))?.generation ?? 0;
+      if (generation !== this.generation)
+        throw new UserError('数据已恢复或清除，请重新载入页面后继续。');
+      return action();
+    });
+  }
   nutritionMeta!: EntityTable<NutritionMeta, 'id'>;
   nutritionPreferences!: EntityTable<NutritionPreferences, 'id'>;
   planDays!: EntityTable<PlanDay, 'id'>;
@@ -72,6 +86,15 @@ export class JerkLogDB extends Dexie {
         nutritionPreferences: 'id',
       })
       .upgrade(migrateNutrition);
+    this.version(5).stores({ privacyState: 'id' });
+    this.on(
+      'ready',
+      async () => {
+        this.generation =
+          (await this.privacyState.get('control'))?.generation ?? 0;
+      },
+      true,
+    );
   }
 }
 export const db = new JerkLogDB();
