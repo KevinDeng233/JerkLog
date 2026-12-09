@@ -1,4 +1,4 @@
-import { testOrigin } from './origin';
+import { testOrigin, publicWorkerRequest } from './origin';
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { syntheticBackup } from '../fixtures/backup';
@@ -18,6 +18,7 @@ test.beforeEach(async ({ context }) => {
   const requests: string[] = [];
   unexpected.set(context, requests);
   context.on('request', (request) => {
+    if (publicWorkerRequest(request)) return;
     const url = new URL(request.url());
     if (url.hostname === host || url.protocol === 'blob:') return;
     if (

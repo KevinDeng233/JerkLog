@@ -6,6 +6,7 @@ import type { Settings } from '../../db/models';
 import { useAction } from '../../lib/useAction';
 import { PageHeading } from '../../components/Shared';
 import { PrivacyData } from './PrivacyData';
+import { PwaSettings } from '../../pwa/Pwa';
 export default function SettingsPage() {
   const persisted = useLiveQuery(
     async () => (await db.settings.get('default')) ?? defaultSettings,
@@ -89,7 +90,8 @@ export default function SettingsPage() {
         </section>
       </div>
       <PrivacyData />
-      <p className="muted version">JerkLog · v0.1 / Phase 3A · 本地数据管理</p>
+      <PwaSettings />
+      <p className="muted version">JerkLog · v0.1 / Phase 3B · PWA</p>
     </>
   );
 }

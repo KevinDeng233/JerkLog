@@ -15,6 +15,7 @@ import Habits from '../features/habits/Habits';
 import Training from '../features/training/Training';
 import Nutrition from '../features/nutrition/Nutrition';
 import Settings from '../features/settings/Settings';
+import { PwaBanner } from '../pwa/Pwa';
 
 class StorageBoundary extends Component<
   { children: ReactNode },
@@ -110,7 +111,7 @@ function Shell() {
           </span>
           <strong>私人空间</strong>
           <p>无需登录 · 仅本地存储</p>
-          <span className="muted">v0.1 / Phase 3A</span>
+          <span className="muted">v0.1 / Phase 3B</span>
         </div>
       </aside>
       <div className="workspace">
@@ -121,6 +122,7 @@ function Shell() {
           </NavLink>
         </div>
         <main id="main" tabIndex={-1} ref={main}>
+          <PwaBanner />
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/habits" element={<Habits />} />
