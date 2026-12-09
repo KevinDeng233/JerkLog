@@ -1,5 +1,6 @@
 import { db, type JerkLogDB } from '../../db/database';
 import { UserError } from '../../lib/errors';
+import { operation } from '../../lib/operations';
 import {
   backupTables,
   canonical,
@@ -44,10 +45,12 @@ export class BackupService {
     return { data, generation };
   }
   private async read() {
-    await this.database.open();
-    return this.database.transaction('r', this.database.tables, () =>
-      this.snapshot(),
-    );
+    return operation(async () => {
+      await this.database.open();
+      return this.database.transaction('r', this.database.tables, () =>
+        this.snapshot(),
+      );
+    });
   }
   async export(): Promise<string> {
     const snapshot = await this.read();
@@ -87,40 +90,47 @@ export class BackupService {
     this.prepared.delete(preview);
   }
   async commit(preview: Preview, confirmation: string): Promise<void> {
-    const expected = preview.kind === 'restore' ? 'RESTORE' : 'DELETE';
-    if (confirmation !== expected) throw new UserError('请输入正确的确认词。');
-    const prepared = this.prepared.get(preview);
-    if (!prepared || this.busy)
-      throw new UserError('操作已失效或正在处理，请重新预览。');
-    this.prepared.delete(preview);
-    this.busy = true;
-    try {
-      await this.database.open();
-      await this.database.transaction('rw', this.database.tables, async () => {
-        const current = await this.snapshot();
-        if (
-          canonical(current) !== prepared.baseline ||
-          current.generation !== this.database.generation
-        )
-          throw new UserError(
-            '预览后本地数据已变化，请取消并重新预览；现有数据未被覆盖。',
-          );
-        if (!Number.isSafeInteger(current.generation + 1))
-          throw new UserError('无法安全完成操作，现有数据未改变。');
-        for (const table of backupTables) {
-          await this.database.table(table).clear();
-          const rows = prepared.backup?.data[table];
-          if (rows?.length) await this.database.table(table).bulkAdd(rows);
-        }
-        await this.database.privacyState.put({
-          id: 'control',
-          generation: current.generation + 1,
-        });
-      });
-      // Instance generation deliberately stays old: all stale forms must reload.
-    } finally {
-      this.busy = false;
-    }
+    return operation(async () => {
+      const expected = preview.kind === 'restore' ? 'RESTORE' : 'DELETE';
+      if (confirmation !== expected)
+        throw new UserError('请输入正确的确认词。');
+      const prepared = this.prepared.get(preview);
+      if (!prepared || this.busy)
+        throw new UserError('操作已失效或正在处理，请重新预览。');
+      this.prepared.delete(preview);
+      this.busy = true;
+      try {
+        await this.database.open();
+        await this.database.transaction(
+          'rw',
+          this.database.tables,
+          async () => {
+            const current = await this.snapshot();
+            if (
+              canonical(current) !== prepared.baseline ||
+              current.generation !== this.database.generation
+            )
+              throw new UserError(
+                '预览后本地数据已变化，请取消并重新预览；现有数据未被覆盖。',
+              );
+            if (!Number.isSafeInteger(current.generation + 1))
+              throw new UserError('无法安全完成操作，现有数据未改变。');
+            for (const table of backupTables) {
+              await this.database.table(table).clear();
+              const rows = prepared.backup?.data[table];
+              if (rows?.length) await this.database.table(table).bulkAdd(rows);
+            }
+            await this.database.privacyState.put({
+              id: 'control',
+              generation: current.generation + 1,
+            });
+          },
+        );
+        // Instance generation deliberately stays old: all stale forms must reload.
+      } finally {
+        this.busy = false;
+      }
+    });
   }
 }
 export const backups = new BackupService();

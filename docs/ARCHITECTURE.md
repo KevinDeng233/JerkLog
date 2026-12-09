@@ -1,4 +1,20 @@
-# Architecture / Phase 3A
+# Architecture / Phase 3B
+
+## PWA build and scoped public caching
+
+vite-plugin-pwa 2.0.0 injectManifest builds the handwritten src/pwa/sw.ts with Workbox precaching 7.4.1. The existing Vite 7.3.8 / Node >=22.18 / HashRouter architecture stays intact; schema and backup versions stay at 5 and 1. pwa.config.ts validates an absolute local base, fingerprints public/source/config/lock contents into a build ID, and creates a stable manifest identity per scope. Root is local-preview default; build:pages sets /JerkLog/. No deployment workflow or Pages settings are added.
+
+Only index.html, all generated JS/CSS chunks, the local icon set and Manifest enter the precache. The current build has nine unique public entries. Every worker revalidates its injected list with policy.ts; entries use null revisions because each build owns a distinct cache. This also neutralizes the plugin's additional Manifest revision query, keeping cache keys as exact public URLs. No runtime cache writes exist. Only shell navigation at scope root/index.html is handled (HashRouter holds routes in fragments); API, query-bearing URLs, non-GET, external resources and other paths do not get a shell fallback.
+
+Cache names include the normalized scope and content-derived build ID. Old code can read exact old hashed public assets in this namespace while needed; private responses are never added. First installation may claim clients after complete precaching. Updates never call clients.claim or auto-reload old pages. skipWaiting is reachable only via an explicit confirmed message from the sole scoped client after readiness verification. Default worker activation when all old pages close remains standard browser behavior. TRIM checks the current caller/build, one scoped client and no installing/waiting worker before deleting older caches; no global Workbox cleanup or origin-wide storage clear is used.
+
+runtime.ts uses MessageChannel status checks to verify every precache entry before announcing offline readiness. navigator.onLine is only a hint; explicit update additionally asks the browser to update the script over the network. No controllerchange handler auto-reloads. The global update dialog explains unsaved-state limitations and requires confirmation/closing other windows. operations.ts counts UI actions, database writes and backup reads/commits; an update lock excludes new operations during the switch. An unfinished/paused persisted workout or another scoped client rejects the switch. Existing privacyState generation and record revisions remain unchanged.
+
+The update lock is per page; sole-client checks are repeated in the worker. Browser/client lifecycle races cannot establish that arbitrary drafts elsewhere are saved, so the UX remains conservative rather than making that claim. Retained old hashed assets avoid mixing new filenames into old code, and schema stays compatible in this phase. Future schema-changing updates must reassess coordination. Registration/check/activation errors show recoverable static messages and never reset user data.
+
+Original vector icons render to 192/512 PNG, a separate 512 maskable asset and 180 Apple icon without fonts/CDNs. Critical marks fit inside the maskable safe circle. PWA runtime registration is production-only and requires a secure context; dev does not unregister another existing production worker, so ports/profiles should remain separate.
+
+scripts/build.mjs provides a task-local temporary directory for build tools (Windows temp-dir otherwise traverses restricted AppData), typechecks, builds and verifies actual manifest/icon/path/whitelist artifacts. The E2E runner builds two genuine /JerkLog/ versions and serves them from a switchable isolated loopback server alongside the root production build. Persistent Chrome tests use a disposable OS-temp profile, survive browser shutdown/restart offline, and clean only that profile. Existing private-request assertions exempt only actual build-listed service-worker public fetches; all prior safety assertions remain.
 
 ## Privacy schema v5, backups and concurrency
 
@@ -14,7 +30,7 @@ JerkLogDB.write adds privacyState to every application write transaction and ver
 
 Clear empties all fourteen stores, including public catalog rows, undo and signature state; defaults apply when settings are absent. Catalogs rebuild on module entry. Only the incremented generation remains, without personal content. No database deletion, origin-wide storage clear, cookie/cache clear or other-app mutation is used. Downloaded files are outside the application's control and remain the user's responsibility. This is logical deletion, not forensic erasure or encryption.
 
-The browser test runner uses an OS-assigned loopback port passed to both Playwright and request guards. This avoids Windows-reserved 4173 without changing system protection. No PWA/cache/service-worker or deployment feature was added.
+The Phase 3A browser test runner introduced an OS-assigned loopback port to avoid Windows-reserved 4173 without changing system protection. PWA support is introduced by Phase 3B above; no deployment feature is added.
 
 The existing React/TypeScript/Vite shell, HashRouter, UI tokens, theme settings, useAction feedback, safe errors and local-calendar utilities are reused. Habits and Training business logic is unchanged in Phase 1C. Nutrition owns pure calculators, a transactional repository, indexed reads, foods/diary/goals/recommendations folders and reactive views. No framework or runtime dependency was added.
 
@@ -36,7 +52,7 @@ Explicit Gregorian localDate is the diary grouping key; UTC createdAt is an audi
 
 Read/seed failures show safe errors instead of invented counters. Reactive reads recalculate from persisted records. Recommendation rules read only explicit Nutrition preferences, selected-day known totals and goals, never Habits or Training. Adult estimation is pure, opt-in and transient; only an explicit draft application followed by save changes goals.
 
-The existing project does not configure a service worker. Already-loaded page offline navigation/reading is verified; offline cold startup, backup/import, real Safari/device behavior and large-history performance remain outside the verified scope. Test data is synthetic. Kaspersky injection is blocked only within isolated Playwright contexts; system protection remains enabled.
+At the Phase 1C milestone, the project had no service worker or backup feature. Phase 3A/3B sections above supersede those historical limitations; real Safari/device behavior and large-history performance remain unverified. Test data is synthetic. Kaspersky injection is blocked only within isolated Playwright contexts; system protection remains enabled.
 
 ## Schema v3
 

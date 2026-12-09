@@ -2,6 +2,7 @@ import { migrateNutrition } from './nutritionMigration';
 import { migrateTraining } from './trainingMigration';
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import { UserError } from '../lib/errors';
+import { operation } from '../lib/operations';
 import type {
   NutritionMeta,
   NutritionPreferences,
@@ -26,13 +27,19 @@ export class JerkLogDB extends Dexie {
   generation = 0;
 
   async write<T>(tables: Table[], action: () => Promise<T>): Promise<T> {
-    await this.open();
-    return this.transaction('rw', [...tables, this.privacyState], async () => {
-      const generation =
-        (await this.privacyState.get('control'))?.generation ?? 0;
-      if (generation !== this.generation)
-        throw new UserError('数据已恢复或清除，请重新载入页面后继续。');
-      return action();
+    return operation(async () => {
+      await this.open();
+      return this.transaction(
+        'rw',
+        [...tables, this.privacyState],
+        async () => {
+          const generation =
+            (await this.privacyState.get('control'))?.generation ?? 0;
+          if (generation !== this.generation)
+            throw new UserError('数据已恢复或清除，请重新载入页面后继续。');
+          return action();
+        },
+      );
     });
   }
   nutritionMeta!: EntityTable<NutritionMeta, 'id'>;

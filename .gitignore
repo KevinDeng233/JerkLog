@@ -14,3 +14,4 @@ backups/
 browser-data/
 
 .npm-cache/
+.pwa-work/

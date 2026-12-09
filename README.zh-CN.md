@@ -2,7 +2,7 @@
 
 Habits · Training · Nutrition。面向成年用户的本地优先记录工具。
 
-**当前为 Phase 3A：本地备份、恢复与隐私管理。保留 Habits、Training 和 Nutrition。**
+**当前为 Phase 3B：PWA 安装、离线冷启动与安全更新。保留三个业务模块及 Phase 3A 隐私工具。**
 
 ## 启动与检查
 
@@ -19,6 +19,27 @@ npm run preview
 ```
 
 构建后运行 `npm run test:e2e`，使用本机 Google Chrome 与系统分配的空闲回环端口，覆盖桌面和移动视口，数据均为隔离的合成夹具。日常使用请固定同一浏览器、协议、主机与端口访问自己的记录。
+
+## 生产预览、安装与离线
+
+```sh
+npm run build
+npm run preview -- --port 8777 --strictPort
+```
+
+使用独立测试 profile 打开 http://127.0.0.1:8777/ 。这是本机生产预览，不是部署。开发模式默认不注册 Service Worker；开发和生产预览请使用不同端口/profile，避免之前注册的生产 worker 控制开发页面。
+
+首次必须联网并等待“离线资源已准备完成”，之后才可依赖离线启动。浏览器可能清理静态缓存或 IndexedDB，不保证永久离线/永久存储，请定期备份。
+
+GitHub Pages 子路径构建：`npm run build:pages`；本机验证使用 `npm run preview -- --base /JerkLog/ --port 8777 --strictPort`，访问 http://127.0.0.1:8777/JerkLog/ 。这些命令不部署、不修改 Pages 设置。运行组合 E2E 前再执行普通 `npm run build`。另有 `npm run icons`，用本机 Chrome 从原创 SVG 重现已提交的 PNG 图标。
+
+Settings 仅在浏览器发出真实安装能力事件后显示安装入口；iOS 提供 Safari“分享 → 添加到主屏幕”指引。系统版本/安装方式可能影响菜单和存储，不承诺 Safari 与主屏幕应用共享记录。Windows/Android/iOS 原生安装操作和真机 Safari 未验收；自动化 iOS 指引/独立窗口测试是在 Chrome 模拟能力，不冒充 iPhone 验证。
+
+只缓存本应用构建清单中的公共 shell、JS/CSS、图标和 Manifest，不运行时缓存个人记录、备份、API 或外部响应。数据库仍为 schema v5，备份格式不变。同 origin 的不同路径仍可能共享 JerkLog 数据库；SW scope 不是存储隔离。更换浏览器、协议、主机、端口或迁至 Pages 前，请先导出再手动恢复，不会自动搬迁数据。
+
+发现新版本后可“稍后”继续使用；更新前需保存草稿、完成/放弃训练、等待数据操作结束并关闭其他应用窗口。应用不能可靠确认每项草稿，必须由用户明确确认。检查在途操作和其他客户端后才激活并刷新同意的页面；其他 controller 变化不自动刷新。旧版本公共缓存按需保留，只清理本路径自有命名空间，不触碰数据库或其他应用缓存。
+
+完整变更、缓存/更新策略、依赖审计和真实检查结果见 [Phase 3B 验收报告](docs/ACCEPTANCE_PHASE_3B.md)。
 
 ## 本地数据管理
 
@@ -47,6 +68,6 @@ Habits 保留一键记录/补录、编辑、删除/撤销、实际统计、趋�
 
 所有私人记录默认只保存在当前浏览器 IndexedDB。无账号、云端、遥测、广告、第三方统计或食品运行时 API；不上传记录，不写入 URL 或控制台。IndexedDB 和 JSON 备份均未加密；清理站点数据可能丢失记录，请自行妥善保管导出文件。
 
-现有项目未配置 Service Worker，未实现 PWA 离线冷启动；已加载页面的离线读取/模块导航已测试。真实手机、Safari 与大规模记录性能未验收。浏览器测试只在隔离上下文阻断本机 Kaspersky 注入脚本，未关闭或修改系统防护。截图与测试均使用合成数据。
+已用真实 Service Worker 验证准备完成后的离线冷启动、独立持久 profile 的浏览器重启及本地数据操作。真实手机、Safari 与大规模记录性能未验收。浏览器测试只在隔离上下文阻断本机 Kaspersky 注入脚本，未关闭或修改系统防护。截图与测试均使用合成数据。
 
-本轮停在 Phase 3A，等待 Draft PR 审查；不自行合并 main、部署、发布 Release 或开始 PWA/3B。沿用现有 MIT LICENSE。
+本轮停在 Phase 3B，等待 Draft PR 审查；不自行合并 main、部署、发布 Release 或进入下一阶段。原 Phase 2 独立训练按周视图仍保留为遗留项。沿用现有 MIT LICENSE。

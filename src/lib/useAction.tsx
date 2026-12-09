@@ -1,4 +1,5 @@
 import { safeMessage } from './errors';
+import { operation } from './operations';
 import { useState, useRef, useEffect } from 'react';
 
 export function useAction() {
@@ -18,7 +19,7 @@ export function useAction() {
     setMessage('');
     setFailed(false);
     try {
-      await action();
+      await operation(action);
       setMessage(success);
       return true;
     } catch (error) {
